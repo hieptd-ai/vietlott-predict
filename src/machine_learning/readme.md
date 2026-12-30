@@ -151,6 +151,7 @@ model.backtest()
 model.evaluate()
 # Predict for a specific date
 from datetime import date
+
 print(model.predict(date(2025, 6, 1)))
 ```
 
@@ -184,13 +185,15 @@ print(f"2024 ROI: {profit / cost * 100:.2f}%")
 
 ```python
 from machine_learning.strategies import (
-    RandomModel, MarkovChainStrategy, PairFrequencyStrategy,
+    RandomModel,
+    MarkovChainStrategy,
+    PairFrequencyStrategy,
 )
 
 strategies = {
-    "Random":       RandomModel(df_pd, time_predict=20),
-    "Markov":       MarkovChainStrategy(df_pd, time_predict=20),
-    "PairFreq":     PairFrequencyStrategy(df_pd, time_predict=20),
+    "Random": RandomModel(df_pd, time_predict=20),
+    "Markov": MarkovChainStrategy(df_pd, time_predict=20),
+    "PairFreq": PairFrequencyStrategy(df_pd, time_predict=20),
 }
 
 for name, model in strategies.items():
