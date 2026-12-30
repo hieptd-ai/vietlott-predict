@@ -755,6 +755,7 @@
                         <li><a href="#replay" class="nav-link">Thẩm định 2026</a></li>
                         <li><a href="#numbers" class="nav-link">Xác suất từng số</a></li>
                         <li><a href="#directions" class="nav-link">Hướng liên quan</a></li>
+                        <li><a href="#smart" class="nav-link">Chơi thông minh</a></li>
                         <li><a href="#tickets" class="nav-link">Vé kỳ tới</a></li>
                         <li><a href="#simulator" class="nav-link">Mô phỏng</a></li>
                         <li><a href="#ml" class="nav-link">Machine Learning</a></li>
@@ -928,6 +929,60 @@
                     </div>
                 </section>
 
+                <section class="section" id="smart">
+                    <div class="section-header">
+                        <span class="section-eyebrow">Khi không dự đoán được số</span>
+                        <h2 class="section-title">Cách chơi thông minh hơn</h2>
+                        <p class="section-description" id="smartDesc"></p>
+                    </div>
+                    <div class="kpi-grid" id="smartKpis"></div>
+                    <div class="grid-2" style="margin-top: 1.25rem">
+                        <div class="card">
+                            <h3>Xác suất từng giải của một vé</h3>
+                            <p class="card-sub" id="smartOddsSub"></p>
+                            <div class="stats-table"><table id="smartOdds"></table></div>
+                        </div>
+                        <div class="card">
+                            <h3>Jackpot bao nhiêu thì một vé "đáng" 10.000 đ?</h3>
+                            <p class="card-sub" id="smartEvSub"></p>
+                            <div class="sim-controls">
+                                <label class="field">Jackpot hiện tại (tỷ đồng)
+                                    <input type="number" id="smartJackpot" min="0" step="1" />
+                                </label>
+                                <label class="field">Số vé bán ra kỳ này (triệu vé)
+                                    <input type="number" id="smartSold" min="0" step="0.5" value="3" />
+                                </label>
+                            </div>
+                            <div class="stats-table"><table id="smartEv"></table></div>
+                            <p class="note" id="smartEvNote"></p>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-top: 1.25rem">
+                        <h3>Cùng số tiền, xếp vé thế nào để hay trúng giải hơn?</h3>
+                        <p class="card-sub" id="smartLayoutSub"></p>
+                        <div class="stats-table"><table id="smartLayout"></table></div>
+                        <p class="note" id="smartBacktest"></p>
+                    </div>
+                    <div class="grid-2" style="margin-top: 1.25rem">
+                        <div class="card">
+                            <h3>Bộ số "đông người chọn" nên tránh</h3>
+                            <p class="card-sub" id="smartFlagsSub"></p>
+                            <div class="stats-table"><table id="smartFlags"></table></div>
+                        </div>
+                        <div class="card">
+                            <h3>Tạo vé phủ đều, tránh bộ số phổ biến</h3>
+                            <p class="card-sub" id="smartGenSub"></p>
+                            <div class="sim-controls">
+                                <label class="field">Số vé
+                                    <input type="number" id="smartGenN" min="1" max="30" value="10" />
+                                </label>
+                                <button class="btn btn-primary" type="button" id="smartGenBtn">Tạo vé</button>
+                            </div>
+                            <div id="smartGenOut" class="dir-list"></div>
+                            <p class="note" id="smartGenNote"></p>
+                        </div>
+                    </div>
+                </section>
                 <section class="section" id="tickets">
                     <div class="section-header">
                         <span class="section-eyebrow">Dự đoán kỳ tới</span>
@@ -1162,6 +1217,7 @@
         <script src="analysis-data.js"></script>
         <script src="probabilities.js"></script>
         <script src="directions.js"></script>
+        <script src="smart.js"></script>
         <script>
             (function () {
                 "use strict";
@@ -1702,6 +1758,7 @@
 
                     renderNumbers();
                     renderDirections();
+                    renderSmart();
 
                     // Simulator
                     if (p.simulation) {
@@ -2196,6 +2253,163 @@
                     const c = sm.directions[i];
                     return " Hướng \"Đối chứng: thứ tự ngẫu nhiên\" chỉ là một thứ tự bốc thăm trước giờ quay, không chứa thông tin gì, vậy mà vẫn đứng đầu " + c.top1 + " kỳ, lọt top 3 " + c.top3 + " kỳ và xếp hạng " + (i + 1) + "/" + sm.directions.length + " theo |z|.";
                 }
+                const smartState = { bound: false };
+                function renderSmart() {
+                    const section = document.getElementById("smart");
+                    const all = window.VIETLOTT_SMART && window.VIETLOTT_SMART.products;
+                    const sp = all && all[state.product];
+                    if (!sp) { section.classList.add("is-hidden"); return; }
+                    section.classList.remove("is-hidden");
+                    const other = all[state.product === "power_655" ? "power_645" : "power_655"];
+                    const o = sp.odds;
+                    const title = state.data.products[state.product].title;
+                    setText("smartDesc", "Các phần trước cho thấy chưa phương pháp nào đoán số tốt hơn ngẫu nhiên: mọi bộ số có cùng xác suất. " +
+                        "Người chơi vẫn chọn được 4 điều có thể tính chính xác: chơi loại vé nào, chơi khi jackpot bao nhiêu, xếp các vé ra sao và tránh bộ số nhiều người cùng chọn. " +
+                        "Các cách này không làm tăng xác suất trúng jackpot của một vé, nhưng thay đổi số lần trúng giải và số tiền nhận được khi trúng.");
+
+                    const kp = document.getElementById("smartKpis");
+                    kp.replaceChildren();
+                    function kpi(label, value, note) {
+                        kp.appendChild(el("div", { class: "card kpi" }, [el("div", { class: "kpi-label", text: label }), el("div", { class: "kpi-value", text: value }), el("div", { class: "kpi-note", text: note })]));
+                    }
+                    const otherTitle = other ? state.data.products[state.product === "power_655" ? "power_645" : "power_655"].title : "";
+                    kpi("Trúng ít nhất giải Ba", "1 / " + nf1.format(1 / o.any_prize), other ? otherTitle + ": 1 / " + nf1.format(1 / other.odds.any_prize) : "");
+                    kpi("Trúng jackpot", "1 / " + nf.format(o.combinations), nf.format(o.combinations) + " bộ số khác nhau");
+                    kpi("Một vé 10.000 đ được trả lại TB", nf.format(Math.round(o.ev_min_tax)) + " đ", "khi jackpot ở mức tối thiểu, sau thuế (" + nf1.format(o.ev_min_tax / sp.ticket_price * 100) + "%)");
+                    kpi("Jackpot hòa vốn", money(o.break_even_tax), "sau thuế, nếu không ai trúng chung; trước thuế " + money(o.break_even));
+
+                    setText("smartOddsSub", title + ": giá trị giải ở mức tối thiểu. \"Trả lại TB\" là phần giá vé được trả về qua giải đó.");
+                    fillTable("smartOdds", ["Giải", "Giá trị", "Xác suất", "Trả lại TB"], o.tiers.map(function (t) {
+                        return [t.label, money(t.value), "1 / " + nf.format(Math.round(t.one_in)), nf.format(Math.round(t.p * t.value)) + " đ"];
+                    }).concat([["Trúng ít nhất một giải", "", "1 / " + nf1.format(1 / o.any_prize), nf.format(Math.round(o.ev_min)) + " đ"]]));
+
+                    const jp = document.getElementById("smartJackpot");
+                    if (!smartState.bound || smartState.product !== state.product) {
+                        jp.value = Math.round(o.tiers[0].value / 1e9);
+                    }
+                    smartState.product = state.product;
+                    setText("smartEvSub", "Thuế TNCN 10% phần vượt 10 triệu. Nếu có người khác cùng trúng, jackpot chia đều; số người trúng chung phụ thuộc số vé bán ra. Bộ số phổ biến bị chia nhiều hơn mức tính ở đây.");
+                    renderSmartEv(sp);
+
+                    const curves = sp.curves;
+                    const sizes = [1, 3, 5, 10, 20, 30];
+                    const head = ["Số vé"];
+                    const keys = Object.keys(sp.layouts);
+                    keys.forEach(function (k) { head.push(sp.layouts[k]); });
+                    head.push("Số giải TB/kỳ (mọi cách)");
+                    fillTable("smartLayout", head, sizes.map(function (n) {
+                        const row = [nf.format(n) + " vé"];
+                        let prizes = null;
+                        keys.forEach(function (k) {
+                            const r = curves[k].find(function (x) { return x.n === n; });
+                            row.push(r ? nf1.format(r.any * 100) + "% kỳ" : "—");
+                            if (r && k === "random") prizes = r.prizes;
+                        });
+                        row.push(prizes === null ? "—" : nf2.format(prizes));
+                        return row;
+                    }));
+                    setText("smartLayoutSub", "Tỉ lệ số kỳ trúng ít nhất một giải (3 số trở lên), vé ngẫu nhiên tính chính xác, hai cách còn lại mô phỏng 40.000 kỳ. Mọi cách xếp có cùng số giải trung bình, nhưng " +
+                        "vé phủ đều (ít trùng số) trúng rải rác ở nhiều kỳ hơn. Vé dồn quanh " + sp.cluster_numbers + " số (như bao " + sp.cluster_numbers + " hoặc 5 bộ từ 8 số bỏ phiếu) trúng cùng lúc hoặc trượt cùng lúc.");
+                    const bt = sp.backtest;
+                    if (bt) {
+                        const L = bt.layouts;
+                        setText("smartBacktest", "Kiểm tra trên " + bt.draws + " kỳ thật từ " + bt.since + " với " + bt.n + " vé/kỳ: phủ đều trúng giải ở " + nf1.format(L.spread.any * 100) +
+                            "% kỳ, ngẫu nhiên " + nf1.format(L.random.any * 100) + "%, dồn " + sp.cluster_numbers + " số " + nf1.format(L.cluster.any * 100) + "%. Số giải TB/kỳ: " +
+                            nf2.format(L.spread.prizes) + " / " + nf2.format(L.random.prizes) + " / " + nf2.format(L.cluster.prizes) + " (gần như bằng nhau).");
+                    }
+
+                    setText("smartFlagsSub", "Bộ số theo mẫu dễ nhớ được nhiều người chọn, nên nếu trúng jackpot sẽ phải chia với nhiều người hơn. Xác suất trúng không đổi. Tỉ lệ dưới đây là phần các vé ngẫu nhiên có mẫu đó.");
+                    const flags = Object.keys(sp.flags).filter(function (k) { return k !== "any"; });
+                    fillTable("smartFlags", ["Mẫu", "Tỉ lệ vé ngẫu nhiên"], flags.map(function (k) { return [k, nf1.format(sp.flags[k] * 100) + "%"]; })
+                        .concat([["Có ít nhất một mẫu", nf1.format(sp.flags.any * 100) + "%"]]));
+                    setText("smartGenSub", "Vé được chia đều trên toàn bộ " + sp.pool + " số (ít trùng nhau), bỏ các bộ có mẫu phổ biến và các bộ lặp 3+ số của kỳ gần nhất. Tạo ngay trong trình duyệt, ngẫu nhiên mỗi lần bấm.");
+                    setText("smartGenNote", "Vé tạo ra không có xác suất trúng cao hơn vé khác: chỉ ít trùng nhau hơn và ít người chọn giống hơn.");
+                    document.getElementById("smartGenOut").replaceChildren();
+
+                    if (!smartState.bound) {
+                        smartState.bound = true;
+                        jp.addEventListener("input", function () { renderSmartEv(window.VIETLOTT_SMART.products[state.product]); });
+                        document.getElementById("smartSold").addEventListener("input", function () { renderSmartEv(window.VIETLOTT_SMART.products[state.product]); });
+                        document.getElementById("smartGenBtn").addEventListener("click", function () { smartGenerate(window.VIETLOTT_SMART.products[state.product]); });
+                    }
+                }
+
+                function smartAfterTax(v, tax) {
+                    return v - tax.rate * Math.max(0, v - tax.free);
+                }
+                function smartShare(lam) {
+                    return lam < 1e-12 ? 1 : (1 - Math.exp(-lam)) / lam;
+                }
+                function smartTicketEv(sp, jackpot, sold) {
+                    let ev = 0;
+                    const rows = sp.odds.tiers.map(function (t) {
+                        const value = t.key === "jackpot1" ? jackpot : t.value;
+                        const share = sp.shared_tiers.indexOf(t.key) >= 0 ? smartShare(sold * t.p) : 1;
+                        const e = t.p * smartAfterTax(value * share, sp.tax);
+                        ev += e;
+                        return { label: t.label, value: value, share: share, ev: e };
+                    });
+                    return { ev: ev, rows: rows };
+                }
+                function renderSmartEv(sp) {
+                    const jackpot = Math.max(0, parseFloat(document.getElementById("smartJackpot").value) || 0) * 1e9;
+                    const sold = Math.max(0, parseFloat(document.getElementById("smartSold").value) || 0) * 1e6;
+                    const r = smartTicketEv(sp, jackpot, sold);
+                    const p1 = sp.odds.tiers[0].p;
+                    const others = smartTicketEv(sp, 0, sold).ev - p1 * smartAfterTax(0, sp.tax);
+                    const share = smartShare(sold * p1);
+                    const be = (sp.ticket_price - others - p1 * sp.tax.rate * sp.tax.free) / (p1 * share * (1 - sp.tax.rate));
+                    fillTable("smartEv", ["Giải", "Giá trị", "Phần nhận khi trúng chung", "Trả lại TB/vé"], r.rows.map(function (x) {
+                        return [x.label, money(x.value), nf1.format(x.share * 100) + "%", nf.format(Math.round(x.ev)) + " đ"];
+                    }).concat([["Tổng", "", "", nf.format(Math.round(r.ev)) + " đ (" + nf1.format(r.ev / sp.ticket_price * 100) + "%)"]]));
+                    const diff = Math.round(sp.ticket_price - r.ev);
+                    setText("smartEvNote", "Một vé " + nf.format(sp.ticket_price) + " đ được trả lại trung bình " + nf.format(Math.round(r.ev)) + " đ, tức " +
+                        (diff > 0 ? "mất " + nf.format(diff) : "lời " + nf.format(-diff)) + " đ mỗi vé về kỳ vọng (vẫn gần như chắc chắn không trúng jackpot). Với " + nf1.format(sold / 1e6) + " triệu vé bán ra, jackpot phải từ " + money(be) +
+                        " thì một vé mới hòa vốn về kỳ vọng. Jackpot càng lớn thì mỗi vé càng ít lỗ, nên nếu chơi, chơi khi jackpot cao.");
+                }
+                function smartFlags(t, sp, last) {
+                    const s = new Set(t);
+                    if (t.every(function (x) { return x <= 31; })) return true;
+                    for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
+                        let step = t[j] - t[i], x = t[j], len = 2;
+                        while (s.has(x + step)) { x += step; len++; }
+                        if (len >= 4) return true;
+                    }
+                    let run = 1;
+                    for (let i = 1; i < t.length; i++) { run = t[i] === t[i - 1] + 1 ? run + 1 : 1; if (run >= 3) return true; }
+                    const tails = {};
+                    for (const x of t) { tails[x % 10] = (tails[x % 10] || 0) + 1; if (tails[x % 10] >= 4) return true; }
+                    if (t[t.length - 1] - t[0] <= 2 * sp.pick) return true;
+                    if (t.filter(function (x) { return last.indexOf(x) >= 0; }).length >= 3) return true;
+                    if (t.every(function (x) { return x % 2 === t[0] % 2; })) return true;
+                    return false;
+                }
+                function smartGenerate(sp) {
+                    const n = Math.min(30, Math.max(1, parseInt(document.getElementById("smartGenN").value, 10) || 10));
+                    const recent = state.data.products[state.product].recent;
+                    const last = recent && recent.length ? recent[0].main : [];
+                    const pool = [];
+                    for (let i = 0; i < sp.pool; i++) pool.push(sp.min_val + i);
+                    function shuffle(a) {
+                        const buf = new Uint32Array(a.length);
+                        crypto.getRandomValues(buf);
+                        for (let i = a.length - 1; i > 0; i--) { const j = buf[i] % (i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+                        return a;
+                    }
+                    const out = [];
+                    let guard = 0;
+                    while (out.length < n && guard++ < 5000) {
+                        const order = shuffle(pool.slice());
+                        const block = [];
+                        for (let s = 0; s + sp.pick <= order.length; s += sp.pick) block.push(order.slice(s, s + sp.pick).sort(function (a, b) { return a - b; }));
+                        if (block.some(function (t) { return smartFlags(t, sp, last); })) continue;
+                        block.forEach(function (t) { if (out.length < n) out.push(t); });
+                    }
+                    const box = document.getElementById("smartGenOut");
+                    box.replaceChildren();
+                    out.forEach(function (t, i) { box.appendChild(el("div", {}, [el("span", { class: "muted", text: "Vé " + (i + 1) + " " }), balls(t, null)])); });
+                }
+
                 function renderDirections() {
                     const section = document.getElementById("directions");
                     const all = window.VIETLOTT_DIRECTIONS && window.VIETLOTT_DIRECTIONS.products;
