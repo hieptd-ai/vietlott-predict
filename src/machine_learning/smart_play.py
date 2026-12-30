@@ -34,7 +34,7 @@ TAX_RATE = 0.10
 TAX_FREE = 10_000_000
 SHARED_TIERS = ("jackpot1", "jackpot2")
 SPREAD_MAX = 30
-SIMULATIONS = 100_000
+SIMULATIONS = 40_000
 CLUSTER_NUMBERS = 8
 
 
@@ -170,17 +170,27 @@ def layout_stats(
 
 
 def layout_curves(game: GameSpec, sizes: Sequence[int], sims: int = SIMULATIONS, seed: int = 1) -> dict:
-    """``P(at least one prize in a draw)`` against the number of tickets, for every layout (simulated)."""
+    """``P(at least one prize in a draw)`` against the number of tickets for every layout.
+
+    Independent random tickets have the exact answer ``1 - (1 - p)^n``; the other layouts are simulated
+    on ``sims`` random draws with a new set of tickets every 20 draws.
+    """
     rng = np.random.default_rng(seed)
     draws = np.argsort(rng.random((sims, game.pool)), axis=1)[:, : game.pick] + game.min_val
+    probs = game.tier_probabilities()
+    p_any = sum(probs.values())
+    p_four = sum(v for k, v in probs.items() if k != "third")
     out: Dict[str, List[dict]] = {}
     for layout in LAYOUTS:
         rows = []
         for n in sizes:
+            if layout == "random":
+                exact = {"any": 1 - (1 - p_any) ** n, "four": 1 - (1 - p_four) ** n, "prizes": n * p_any}
+                rows.append({"n": n, **exact, "draws": 0})
+                continue
             if layout == "cluster" and n > math.comb(CLUSTER_NUMBERS, game.pick):
                 continue
-            stats = layout_stats(game, layout, n, draws[: sims // 10], rng, redraw_every=10)
-            rows.append({"n": n, **stats})
+            rows.append({"n": n, **layout_stats(game, layout, n, draws, rng, redraw_every=20)})
         out[layout] = rows
     return out
 
@@ -262,7 +272,7 @@ def flagged_share(game: GameSpec, samples: int = 20_000, seed: int = 3) -> Dict[
 
 def smart_payload(game: GameSpec, df: Optional[pd.DataFrame] = None, since: str = "2026-01-01") -> dict:
     """Odds, expected value, break-even jackpots, layout curves and the popular-pattern filter."""
-    sizes = list(range(1, SPREAD_MAX + 1))
+    sizes = [1, 2, 3, 5, 10, 15, 20, 25, SPREAD_MAX]
     payload = {
         "ticket_price": game.ticket_price,
         "pick": game.pick,
