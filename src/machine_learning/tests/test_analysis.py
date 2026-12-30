@@ -806,3 +806,59 @@ def test_followed_direction_is_chosen_before_the_result():
         assert (f["key"], f["sign"], f["ticket"]) == (g["key"], g["sign"], g["ticket"])
     assert again[-1]["main"] == [1, 2, 3, 4, 5, 6] and history[-2] == again[-2]
     print("the direction followed for a draw only depends on earlier validations")
+
+
+# ---------------------------------------------------------------------------
+# Playing smarter: expected value, ticket layout, popular patterns
+# ---------------------------------------------------------------------------
+
+
+def test_expected_value_tax_sharing_and_break_even():
+    from machine_learning.smart_play import after_tax, break_even_jackpot, share_factor, ticket_ev
+
+    assert after_tax(5_000_000) == 5_000_000 and after_tax(40_000_000) == 37_000_000
+    assert share_factor(0) == 1.0 and math.isclose(share_factor(1.0), 1 - math.exp(-1))
+    assert share_factor(0.5) > share_factor(2.0)
+    for game in (POWER_655, MEGA_645):
+        assert math.isclose(ticket_ev(game, tax=False)["ev"], game.expected_value())
+        for sold in (0, 3_000_000):
+            for tax in (False, True):
+                jackpot = break_even_jackpot(game, tickets_sold=sold, tax=tax)
+                ev = ticket_ev(game, jackpot1=jackpot, tickets_sold=sold, tax=tax)["ev"]
+                assert math.isclose(ev, game.ticket_price, rel_tol=1e-9)
+    assert 230e9 < break_even_jackpot(POWER_655, tax=False) < 236e9
+    assert 69e9 < break_even_jackpot(MEGA_645, tax=False) < 72e9
+    print("a ticket breaks even exactly at the computed jackpot, with or without tax and sharing")
+
+
+def test_ticket_layouts_change_hit_rate_not_expected_prizes():
+    from machine_learning.smart_play import cluster_tickets, layout_stats, spread_tickets
+
+    rng = np.random.default_rng(5)
+    spread = spread_tickets(POWER_655, 9, rng)
+    assert len({n for t in spread for n in t}) == 54 and all(len(t) == 6 for t in spread)
+    assert len({n for t in cluster_tickets(POWER_655, 10, rng) for n in t}) <= 8
+    draws = np.argsort(rng.random((20_000, 45)), axis=1)[:, :6] + 1
+    p_any = sum(MEGA_645.tier_probabilities().values())
+    stats = {k: layout_stats(MEGA_645, k, 10, draws, rng, redraw_every=20) for k in ("spread", "random", "cluster")}
+    assert abs(stats["random"]["any"] - (1 - (1 - p_any) ** 10)) < 0.01
+    assert stats["spread"]["any"] > stats["random"]["any"] > 3 * stats["cluster"]["any"]
+    expected = 10 * p_any
+    assert all(abs(s["prizes"] - expected) < 0.02 for s in stats.values())
+    print("spread tickets win something more often; every layout wins the same number of prizes on average")
+
+
+def test_popular_patterns_are_flagged_and_avoided():
+    from machine_learning.smart_play import popular_flags, unpopular_ticket
+
+    assert "Có cấp số cộng 4+ số (5-10-15-20…)" in popular_flags([9, 18, 27, 36, 45, 54], POWER_655)
+    flags = popular_flags([1, 2, 3, 10, 20, 30], POWER_655)
+    assert "Toàn số ≤ 31 (ngày sinh)" in flags and "Có 3+ số liên tiếp" in flags
+    assert "Lặp 3+ số kỳ trước" in popular_flags([4, 17, 23, 38, 41, 52], POWER_655, last=[4, 17, 23, 1, 2, 3])
+    assert popular_flags([4, 17, 23, 38, 41, 52], POWER_655) == []
+    rng = np.random.default_rng(9)
+    for _ in range(50):
+        assert (
+            popular_flags(unpopular_ticket(MEGA_645, rng, last=[1, 2, 3, 4, 5, 6]), MEGA_645, [1, 2, 3, 4, 5, 6]) == []
+        )
+    print("popular number patterns are recognised and the generator avoids them")

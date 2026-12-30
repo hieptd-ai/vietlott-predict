@@ -435,9 +435,74 @@ Không lộ dữ liệu tương lai, đã có test kiểm chứng:
 
 **Kết luận:** sau mỗi kỳ, công cụ chỉ ra hướng nào liên quan nhất tới lô số trúng và mức đó so với may rủi ra sao. Câu trả lời nhất quán là: mối liên quan tìm được sau khi biết kết quả không lặp lại ở kỳ sau. Các kỳ quay vẫn hành xử như ngẫu nhiên độc lập.
 
+## 5i. Không đoán được số thì chơi thế nào cho "dễ trúng" hơn?
+
+Các mục 5–5h cho cùng một kết luận: chưa phương pháp nào (thống kê, ML, kết hợp, bỏ phiếu, đi theo hướng) đoán số tốt hơn ngẫu nhiên. Vì vậy mọi bộ số có **cùng xác suất**. Người chơi vẫn kiểm soát được 4 điều, tính chính xác bằng `src/machine_learning/smart_play.py` và hiển thị ở mục "Chơi thông minh" (`analysis/#smart`).
+
+### 1. Chọn loại vé: Mega 6/45 dễ trúng giải hơn
+
+| Một vé 10.000 đ | Power 6/55 | Mega 6/45 |
+|---|---|---|
+| Trúng ít nhất giải Ba (3 số) | 1/75 | **1/42** |
+| Trúng jackpot | 1/28.989.675 | **1/8.145.060** |
+| Trả lại trung bình khi jackpot ở mức tối thiểu (sau thuế) | 2.798 đ (28%) | 2.696 đ (27%) |
+
+Ở mức jackpot tối thiểu, cả hai mất khoảng 72% tiền vé. Mega 6/45 trúng giải nhỏ thường gấp gần 2 lần và trúng jackpot dễ gấp 3,6 lần. Power 6/55 bù lại bằng jackpot lớn hơn.
+
+### 2. Chọn thời điểm: chỉ jackpot rất cao mới giảm lỗ
+
+Tiền trả lại trung bình của một vé tăng theo jackpot. Jackpot "hòa vốn" là mức mà vé trả lại đúng 10.000 đ về kỳ vọng. Mức này đã tính:
+- thuế TNCN 10% phần vượt 10 triệu;
+- chia jackpot khi có người khác cùng trúng (số người trúng chung theo phân phối Poisson với trung bình = số vé bán × xác suất jackpot).
+
+| Vé bán ra trong kỳ | Power 6/55 | Mega 6/45 |
+|---|---|---|
+| Không ai trúng chung | 262 tỷ (233 tỷ trước thuế) | 78 tỷ (70 tỷ trước thuế) |
+| 3 triệu vé | 281 tỷ | 93 tỷ |
+| 10 triệu vé | 322 tỷ | 136 tỷ |
+
+Jackpot hiếm khi đạt các mức này, và khi jackpot cao thì vé bán ra cũng nhiều hơn. Kể cả khi "hòa vốn về kỳ vọng", gần như chắc chắn người chơi vẫn mất tiền vé. Ý nghĩa thực tế: **nếu chơi, chơi khi jackpot cao**, vì lúc đó mỗi vé lỗ ít nhất.
+
+### 3. Xếp vé: cùng số tiền, vé phủ đều trúng giải ở nhiều kỳ hơn
+
+Số giải trung bình **không phụ thuộc** cách chọn vé (= số vé × xác suất một vé). Nhưng cách xếp vé thay đổi việc các giải đó dồn vào ít kỳ hay rải ra nhiều kỳ:
+
+| 10 vé/kỳ: tỉ lệ kỳ trúng ít nhất một giải | Power 6/55 | Mega 6/45 |
+|---|---|---|
+| Phủ đều (các vé ít trùng số nhau) | 13,0% | 22,8% |
+| Ngẫu nhiên độc lập (chính xác) | 12,6% | 21,4% |
+| Dồn quanh 8 số (như bao 8, hay 5 bộ từ 8 số bỏ phiếu ở §5g) | 3,4% | 6,0% |
+| Kiểm tra trên 155 kỳ thật 2026: phủ đều / ngẫu nhiên / dồn 8 số | 13,0% / 12,5% / 3,3% | 22,3% / 21,2% / 6,0% |
+
+- Vé phủ đều tốt hơn vé ngẫu nhiên một chút (+0,4 đến +1,4 điểm %).
+- Vé dồn quanh vài số trượt cùng nhau: cả năm chỉ trúng giải ở khoảng 3–6% số kỳ, dù tổng số giải vẫn như nhau. Đổi lại, khi trúng thì trúng nhiều vé cùng lúc. Đây cũng là lý do §5g phải tính z theo từng kỳ.
+
+### 4. Chọn bộ số ít người chọn: không tăng xác suất, nhưng không phải chia jackpot
+
+Nhiều người chọn theo mẫu dễ nhớ, nên jackpot trên các bộ đó bị chia cho nhiều người hơn. Bộ lọc `popular_flags` đánh dấu:
+- toàn số ≤ 31 (ngày sinh);
+- cấp số cộng 4+ số;
+- 3+ số liên tiếp;
+- 4+ số cùng đuôi;
+- dồn trong khoảng hẹp;
+- lặp 3+ số kỳ trước;
+- toàn chẵn hoặc toàn lẻ.
+
+Khoảng 11% (6/55) và 20% (6/45) vé ngẫu nhiên rơi vào ít nhất một mẫu. Trang Phân tích có nút tạo vé phủ đều, đã bỏ các mẫu này. Xác suất trúng của các vé đó vẫn **y như mọi vé khác**.
+
+### Kết luận
+- Không có cách nào làm tăng xác suất trúng jackpot của một vé.
+- Các cách có cơ sở toán học:
+  1. chọn Mega 6/45 nếu muốn hay trúng giải nhỏ;
+  2. chơi khi jackpot cao để lỗ ít nhất;
+  3. xếp vé phủ đều để giải rải ra nhiều kỳ, không dồn vé quanh vài số;
+  4. tránh bộ số phổ biến để không phải chia jackpot.
+- Ở mọi mức jackpot thực tế, mua vé vẫn lỗ khoảng 70% tiền vé về kỳ vọng. Nên coi đó là chi phí giải trí và đặt hạn mức trước.
+
 ## 6. Hướng phát triển đề xuất
 
 - Thêm Power 5/35 làm sản phẩm được dự đoán (hiện chỉ dùng làm nguồn dữ liệu phụ) sau khi xác nhận cơ cấu giải chính thức. Keno và Bingo18 cũng cần định nghĩa `GameSpec` riêng.
 - Tính kiểm định χ² theo cửa sổ trượt để phát hiện thay đổi lồng cầu hoặc bộ bi theo thời gian. Đây là ứng dụng thống kê hữu ích nhất của bộ dữ liệu.
-- Thêm phân tích "độ phổ biến của vé", tức tránh các bộ số nhiều người chọn để giảm rủi ro chia jackpot. Đây là cách duy nhất có cơ sở để cải thiện kỳ vọng khi trúng.
+- Ước lượng độ phổ biến của từng bộ số từ số người trúng giải Nhì/Ba mỗi kỳ (nếu thu thập được) thay cho bộ lọc mẫu ở §5i.
+- Thu thập giá trị jackpot và số vé bán từng kỳ để tính "jackpot hòa vốn" cho kỳ tới một cách tự động.
 - Nếu thử LSTM hoặc Transformer: dùng PyTorch dưới dạng extra tuỳ chọn, giữ nguyên khung walk-forward và baseline log-loss ở §3.5.

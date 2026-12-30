@@ -123,6 +123,20 @@ def write_directions(payload: dict, out_dir: Path, since: str = "2026-01-01") ->
     logger.info(f"wrote {out_dir / 'directions.js'} ({len(text) / 1024:.0f} KiB)")
 
 
+def write_smart(out_dir: Path) -> None:
+    """Write ``smart.json`` / ``smart.js``: odds, expected value, ticket layouts and popular patterns."""
+    from machine_learning.smart_play import smart_payload
+
+    products = {}
+    for key in ("power_655", "power_645"):
+        game = get_game(key)
+        products[key] = smart_payload(game, load_draws(game))
+    text = json.dumps(_compact({"products": products}, digits=10), ensure_ascii=False, separators=(",", ":"))
+    (out_dir / "smart.json").write_text(text + "\n", encoding="utf-8")
+    (out_dir / "smart.js").write_text(f"window.VIETLOTT_SMART = {text};\n", encoding="utf-8")
+    logger.info(f"wrote {out_dir / 'smart.js'} ({len(text) / 1024:.0f} KiB)")
+
+
 def write_probabilities(out_dir: Path) -> None:
     """Write ``probabilities.json`` / ``probabilities.js``: per-number probabilities of every method by draw."""
     from machine_learning.probabilities import probabilities_payload
@@ -183,6 +197,7 @@ def refresh_picks(out_dir: Path) -> None:
     write_directions(payload, out_dir)
     write_analysis(payload, out_dir)
     write_probabilities(out_dir)
+    write_smart(out_dir)
 
 
 @click.command()
@@ -218,6 +233,7 @@ def main(out_dir: Path, tickets: int, runs: int, ml_eval: int, seed: int, play_f
     write_directions(payload, out_dir)
     write_analysis(payload, out_dir)
     write_probabilities(out_dir)
+    write_smart(out_dir)
 
 
 if __name__ == "__main__":
