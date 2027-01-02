@@ -2,245 +2,245 @@
  "products": {
   "power_655": {
    "title": "Power 6/55",
-   "n_recorded": 27,
-   "n_scored": 26,
+   "n_recorded": 28,
+   "n_scored": 27,
    "summary": [
     {
      "key": "positional",
      "name": "Theo vị trí (order statistic)",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 100000,
      "winners": 2,
-     "matches": 191,
-     "tickets": 260,
-     "profit": -2500000,
-     "roi": -96.15384615384616,
-     "avg_matches": 0.7346153846153847
+     "matches": 198,
+     "tickets": 270,
+     "profit": -2600000,
+     "roi": -96.29629629629629,
+     "avg_matches": 0.7333333333333333
     },
     {
      "key": "ml_gbm",
      "name": "ML: Gradient Boosting",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 50000,
      "winners": 1,
-     "matches": 182,
-     "tickets": 260,
-     "profit": -2550000,
-     "roi": -98.07692307692307,
+     "matches": 189,
+     "tickets": 270,
+     "profit": -2650000,
+     "roi": -98.14814814814815,
      "avg_matches": 0.7
-    },
-    {
-     "key": "random",
-     "name": "Ngẫu nhiên (baseline)",
-     "draws": 26,
-     "cost": 2600000,
-     "gain": 750000,
-     "winners": 6,
-     "matches": 181,
-     "tickets": 260,
-     "profit": -1850000,
-     "roi": -71.15384615384616,
-     "avg_matches": 0.6961538461538461
-    },
-    {
-     "key": "ml_logistic",
-     "name": "ML: Logistic Regression",
-     "draws": 26,
-     "cost": 2600000,
-     "gain": 150000,
-     "winners": 3,
-     "matches": 177,
-     "tickets": 260,
-     "profit": -2450000,
-     "roi": -94.23076923076923,
-     "avg_matches": 0.6807692307692308
     },
     {
      "key": "long_absence",
      "name": "Lâu chưa về",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 200000,
      "winners": 4,
-     "matches": 176,
-     "tickets": 260,
-     "profit": -2400000,
-     "roi": -92.3076923076923,
-     "avg_matches": 0.676923076923077
+     "matches": 187,
+     "tickets": 270,
+     "profit": -2500000,
+     "roi": -92.5925925925926,
+     "avg_matches": 0.6925925925925925
     },
     {
      "key": "consensus",
      "name": "Đồng thuận nhiều phương pháp (ensemble)",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 150000,
      "winners": 3,
-     "matches": 174,
-     "tickets": 260,
-     "profit": -2450000,
-     "roi": -94.23076923076923,
-     "avg_matches": 0.6692307692307692
+     "matches": 187,
+     "tickets": 270,
+     "profit": -2550000,
+     "roi": -94.44444444444444,
+     "avg_matches": 0.6925925925925925
     },
     {
-     "key": "hot",
-     "name": "Số nóng (tần suất cao)",
-     "draws": 26,
-     "cost": 2600000,
-     "gain": 650000,
-     "winners": 4,
-     "matches": 172,
-     "tickets": 260,
+     "key": "random",
+     "name": "Ngẫu nhiên (baseline)",
+     "draws": 27,
+     "cost": 2700000,
+     "gain": 750000,
+     "winners": 6,
+     "matches": 186,
+     "tickets": 270,
      "profit": -1950000,
-     "roi": -75.0,
-     "avg_matches": 0.6615384615384615
+     "roi": -72.22222222222221,
+     "avg_matches": 0.6888888888888889
+    },
+    {
+     "key": "ml_logistic",
+     "name": "ML: Logistic Regression",
+     "draws": 27,
+     "cost": 2700000,
+     "gain": 150000,
+     "winners": 3,
+     "matches": 183,
+     "tickets": 270,
+     "profit": -2550000,
+     "roi": -94.44444444444444,
+     "avg_matches": 0.6777777777777778
     },
     {
      "key": "not_repeat",
      "name": "Tránh số vừa ra",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 400000,
      "winners": 8,
-     "matches": 172,
-     "tickets": 260,
-     "profit": -2200000,
-     "roi": -84.61538461538461,
-     "avg_matches": 0.6615384615384615
+     "matches": 181,
+     "tickets": 270,
+     "profit": -2300000,
+     "roi": -85.18518518518519,
+     "avg_matches": 0.6703703703703704
     },
     {
      "key": "picks_best10",
      "name": "10 bộ dễ trúng nhất (Tránh số vừa ra)",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 400000,
      "winners": 8,
-     "matches": 172,
-     "tickets": 260,
-     "profit": -2200000,
-     "roi": -84.61538461538461,
-     "avg_matches": 0.6615384615384615
+     "matches": 181,
+     "tickets": 270,
+     "profit": -2300000,
+     "roi": -85.18518518518519,
+     "avg_matches": 0.6703703703703704
     },
     {
      "key": "exp_decay",
      "name": "Suy giảm mũ",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 100000,
      "winners": 2,
-     "matches": 171,
-     "tickets": 260,
-     "profit": -2500000,
-     "roi": -96.15384615384616,
-     "avg_matches": 0.6576923076923077
+     "matches": 178,
+     "tickets": 270,
+     "profit": -2600000,
+     "roi": -96.29629629629629,
+     "avg_matches": 0.6592592592592592
     },
     {
      "key": "pair",
      "name": "Cặp số đi cùng",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 200000,
      "winners": 4,
-     "matches": 170,
-     "tickets": 260,
-     "profit": -2400000,
-     "roi": -92.3076923076923,
-     "avg_matches": 0.6538461538461539
+     "matches": 177,
+     "tickets": 270,
+     "profit": -2500000,
+     "roi": -92.5925925925926,
+     "avg_matches": 0.6555555555555556
     },
     {
      "key": "markov",
      "name": "Chuỗi Markov",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 100000,
      "winners": 2,
-     "matches": 169,
-     "tickets": 260,
-     "profit": -2500000,
-     "roi": -96.15384615384616,
-     "avg_matches": 0.65
+     "matches": 177,
+     "tickets": 270,
+     "profit": -2600000,
+     "roi": -96.29629629629629,
+     "avg_matches": 0.6555555555555556
+    },
+    {
+     "key": "hot",
+     "name": "Số nóng (tần suất cao)",
+     "draws": 27,
+     "cost": 2700000,
+     "gain": 650000,
+     "winners": 4,
+     "matches": 175,
+     "tickets": 270,
+     "profit": -2050000,
+     "roi": -75.92592592592592,
+     "avg_matches": 0.6481481481481481
     },
     {
      "key": "ml_multi",
      "name": "ML đa nguồn (sản phẩm khác + lịch quay)",
-     "draws": 26,
-     "cost": 2600000,
-     "gain": 800000,
-     "winners": 7,
-     "matches": 166,
-     "tickets": 260,
-     "profit": -1800000,
-     "roi": -69.23076923076923,
-     "avg_matches": 0.6384615384615384
+     "draws": 27,
+     "cost": 2700000,
+     "gain": 850000,
+     "winners": 8,
+     "matches": 173,
+     "tickets": 270,
+     "profit": -1850000,
+     "roi": -68.51851851851852,
+     "avg_matches": 0.6407407407407407
     },
     {
      "key": "cold",
      "name": "Số lạnh (tần suất thấp)",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 150000,
      "winners": 3,
-     "matches": 163,
-     "tickets": 260,
-     "profit": -2450000,
-     "roi": -94.23076923076923,
-     "avg_matches": 0.6269230769230769
+     "matches": 167,
+     "tickets": 270,
+     "profit": -2550000,
+     "roi": -94.44444444444444,
+     "avg_matches": 0.6185185185185185
     },
     {
      "key": "top5_roi",
      "name": "Kết hợp 5 chiến lược ROI cao nhất (xếp lại sau mỗi kỳ)",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 100000,
      "winners": 2,
-     "matches": 161,
-     "tickets": 260,
-     "profit": -2500000,
-     "roi": -96.15384615384616,
-     "avg_matches": 0.6192307692307693
+     "matches": 166,
+     "tickets": 270,
+     "profit": -2600000,
+     "roi": -96.29629629629629,
+     "avg_matches": 0.6148148148148148
     },
     {
      "key": "picks_top20",
      "name": "20 bộ xác suất cao nhất (trung bình 3 mô hình ML)",
-     "draws": 26,
-     "cost": 5200000,
+     "draws": 27,
+     "cost": 5400000,
      "gain": 200000,
      "winners": 4,
-     "matches": 318,
-     "tickets": 520,
-     "profit": -5000000,
-     "roi": -96.15384615384616,
-     "avg_matches": 0.6115384615384616
+     "matches": 322,
+     "tickets": 540,
+     "profit": -5200000,
+     "roi": -96.29629629629629,
+     "avg_matches": 0.5962962962962963
     },
     {
      "key": "pattern",
      "name": "Mẫu khoảng cách",
-     "draws": 26,
-     "cost": 2600000,
+     "draws": 27,
+     "cost": 2700000,
      "gain": 150000,
      "winners": 3,
-     "matches": 153,
-     "tickets": 260,
-     "profit": -2450000,
-     "roi": -94.23076923076923,
-     "avg_matches": 0.5884615384615385
+     "matches": 158,
+     "tickets": 270,
+     "profit": -2550000,
+     "roi": -94.44444444444444,
+     "avg_matches": 0.5851851851851851
     }
    ],
    "last": {
-    "after_id": "01443",
-    "draw_id": "01444",
-    "draw_date": "2026-12-31",
-    "generated_at": "2026-12-30T01:48:46+07:00",
+    "after_id": "01444",
+    "draw_id": "01445",
+    "draw_date": "2027-01-02",
+    "generated_at": "2027-01-01T01:42:19+07:00",
     "main": [
-     9,
-     12,
-     23,
-     32,
-     51,
+     10,
+     13,
+     14,
+     35,
+     53,
      54
     ],
-    "bonus": 39,
+    "bonus": 38,
     "strategies": [
      {
       "key": "random",
@@ -253,7 +253,7 @@
      {
       "key": "hot",
       "name": "Số nóng (tần suất cao)",
-      "best": 2,
+      "best": 1,
       "winners": 0,
       "gain": 0,
       "cost": 100000
@@ -261,7 +261,7 @@
      {
       "key": "cold",
       "name": "Số lạnh (tần suất thấp)",
-      "best": 2,
+      "best": 1,
       "winners": 0,
       "gain": 0,
       "cost": 100000
@@ -269,7 +269,7 @@
      {
       "key": "long_absence",
       "name": "Lâu chưa về",
-      "best": 1,
+      "best": 2,
       "winners": 0,
       "gain": 0,
       "cost": 100000
@@ -277,7 +277,7 @@
      {
       "key": "not_repeat",
       "name": "Tránh số vừa ra",
-      "best": 1,
+      "best": 2,
       "winners": 0,
       "gain": 0,
       "cost": 100000
@@ -341,9 +341,9 @@
      {
       "key": "ml_multi",
       "name": "ML đa nguồn (sản phẩm khác + lịch quay)",
-      "best": 2,
-      "winners": 0,
-      "gain": 0,
+      "best": 3,
+      "winners": 1,
+      "gain": 50000,
       "cost": 100000
      },
      {
@@ -365,7 +365,7 @@
      {
       "key": "picks_top20",
       "name": "20 bộ xác suất cao nhất (trung bình 3 mô hình ML)",
-      "best": 0,
+      "best": 1,
       "winners": 0,
       "gain": 0,
       "cost": 200000
@@ -373,7 +373,7 @@
      {
       "key": "picks_best10",
       "name": "10 bộ dễ trúng nhất (Tránh số vừa ra)",
-      "best": 1,
+      "best": 2,
       "winners": 0,
       "gain": 0,
       "cost": 100000
@@ -381,40 +381,40 @@
     ]
    },
    "directions": {
-    "draw_id": "01444",
-    "date": "2026-12-31",
+    "draw_id": "01445",
+    "date": "2027-01-02",
     "main": [
-     9,
-     12,
-     23,
-     32,
-     51,
+     10,
+     13,
+     14,
+     35,
+     53,
      54
     ],
-    "bonus": 39,
+    "bonus": 38,
     "best": [
      {
-      "key": "m:exp_decay",
-      "sign": -1,
-      "auc": 0.7227891156462585,
-      "name": "Ngược Suy giảm mũ (SGM)"
-     },
-     {
       "key": "freq_all",
-      "sign": 1,
-      "auc": 0.7023809523809523,
-      "name": "Nóng cả lịch sử"
+      "sign": -1,
+      "auc": 0.6751700680272108,
+      "name": "Lạnh cả lịch sử"
      },
      {
-      "key": "m:pattern",
+      "key": "m:markov",
+      "sign": 1,
+      "auc": 0.673469387755102,
+      "name": "Chuỗi Markov (MKV)"
+     },
+     {
+      "key": "freq100",
       "sign": -1,
-      "auc": 0.695578231292517,
-      "name": "Ngược Mẫu khoảng cách (MKC)"
+      "auc": 0.6700680272108843,
+      "name": "Lạnh 100 kỳ"
      }
     ],
-    "strength": 0.22278911564625853,
-    "null_best": 0.2559574829931973,
-    "p_best": 0.706
+    "strength": 0.17517006802721086,
+    "null_best": 0.2521343537414966,
+    "p_best": 0.94
    }
   },
   "power_645": {
@@ -830,7 +830,7 @@
      }
     ],
     "strength": 0.26282051282051283,
-    "null_best": 0.2564230769230769,
+    "null_best": 0.2562564102564102,
     "p_best": 0.436
    }
   }
